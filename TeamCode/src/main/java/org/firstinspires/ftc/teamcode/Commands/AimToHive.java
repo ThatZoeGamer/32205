@@ -24,26 +24,26 @@ public class AimToHive {
 
     }
     public void aim(Field.Hives hive) {
-        if (limelight.foundTarget()) {
+        if (limelight.targetFound) {
             double hError = limelight.getTx();
-            double turnPower = turnController.calculate(hError, 0);
+            double turnPower = turnController.calculate(-hError, 0);
             drivetrain.drive(0,0, turnPower);
         } else {
-            Pose2D currentPose = odometry.getPose();
-            Pose2D hivePose = (hive == Field.Hives.eastHive)
-                    ? Field.HivePositions.eastHive
-                    : Field.HivePositions.westHive;
-
-            double xError = hivePose.getX(DistanceUnit.INCH) - currentPose.getX(DistanceUnit.INCH);
-            double yError = hivePose.getY(DistanceUnit.INCH) - currentPose.getY(DistanceUnit.INCH);
-
-            double targetHeading = Math.toDegrees(Math.atan2(yError, xError));
-            double currentHeading = currentPose.getHeading(AngleUnit.DEGREES);
-
-            double headingError = normalizeAngleDegrees(targetHeading - currentHeading);
-            double turnPower = turnController.calculate(0, headingError);
-
-            drivetrain.drive(0, 0, turnPower);
+//            Pose2D currentPose = odometry.getPose();
+//            Pose2D hivePose = (hive == Field.Hives.eastHive)
+//                    ? Field.HivePositions.eastHive
+//                    : Field.HivePositions.westHive;
+//
+//            double xError = hivePose.getX(DistanceUnit.INCH) - currentPose.getX(DistanceUnit.INCH);
+//            double yError = hivePose.getY(DistanceUnit.INCH) - currentPose.getY(DistanceUnit.INCH);
+//
+//            double targetHeading = Math.toDegrees(Math.atan2(yError, xError));
+//            double currentHeading = currentPose.getHeading(AngleUnit.DEGREES);
+//
+//            double headingError = normalizeAngleDegrees(targetHeading - currentHeading);
+//            double turnPower = turnController.calculate(0, headingError);
+//
+//            drivetrain.drive(0, 0, turnPower);
         }
     }
 

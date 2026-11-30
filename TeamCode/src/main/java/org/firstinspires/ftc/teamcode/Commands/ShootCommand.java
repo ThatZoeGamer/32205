@@ -20,8 +20,7 @@ public class ShootCommand {
 
     public void shoot() {
         intake.closeStopper();
-        shooter.runShooterL(Configs.ShooterConfigs.Misc.manualShooterVelocity);
-        shooter.runShooterR(Configs.ShooterConfigs.Misc.manualShooterVelocity);
+        shooter.runShooter(Configs.ShooterConfigs.Misc.manualShooterVelocity);
         if (shooter.atSetpoint()) {
             intake.openStopper();
         }

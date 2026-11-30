@@ -3,20 +3,16 @@ package org.firstinspires.ftc.teamcode;
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.gamepad.GamepadEx;
 import com.arcrobotics.ftclib.gamepad.GamepadKeys;
-import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.Subsystems.Intake.ColourSensor;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Shooter;
 
 public class Inventory {
     public static char[] inv;
-    ColourSensor cs;
     Shooter s;
     private char lastShotType = 'n';
-    public Inventory(char[] inv, ColourSensor cs, Shooter s) {
+    public Inventory(char[] inv, Shooter s) {
         Inventory.inv = inv;
-        this.cs = cs;
         this.s = s;
     }
     public void updateInventory() {
@@ -66,23 +62,14 @@ public class Inventory {
         return inv[0] == 'n';
     }
 
-    public void periodic(MultipleTelemetry m_telemetry, Telemetry telemetry) {
+    public void periodic(MultipleTelemetry m_telemetry) {
         updateInventory();
 
-        if (!Configs.Toggles.compMode) {
-            m_telemetry.addData("Iv :----------INVENTORY----------", "Iv");
-            m_telemetry.addData("Iv: Inventory 0", inv[0]);
-            m_telemetry.addData("Iv: Inventory 1", inv[1]);
-            m_telemetry.addData("Iv: Inventory 2", inv[2]);
-            m_telemetry.addData("Iv: Inventory 3", inv[3]);
-            m_telemetry.addData("Iv: last shot ball", lastShotType);
-        } else {
-            telemetry.addData("Iv :----------INVENTORY----------", "Iv");
-            telemetry.addData("Iv: Inventory 0", inv[0]);
-            telemetry.addData("Iv: Inventory 1", inv[1]);
-            telemetry.addData("Iv: Inventory 2", inv[2]);
-            telemetry.addData("Iv: Inventory 3", inv[3]);
-            telemetry.addData("Iv: last shot ball", lastShotType);
-        }
+        m_telemetry.addData("Iv :----------INVENTORY----------", "Iv");
+        m_telemetry.addData("Iv: Inventory 0", inv[0]);
+        m_telemetry.addData("Iv: Inventory 1", inv[1]);
+        m_telemetry.addData("Iv: Inventory 2", inv[2]);
+        m_telemetry.addData("Iv: Inventory 3", inv[3]);
+        m_telemetry.addData("Iv: last shot ball", lastShotType);
     }
 }
