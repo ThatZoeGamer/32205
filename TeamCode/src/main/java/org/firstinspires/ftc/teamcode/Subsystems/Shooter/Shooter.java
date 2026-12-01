@@ -94,7 +94,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public void setHood(double angle) {
-        hood.getController().setServoPosition(2, 0);
+        hood.setPosition(0);
     }
 
     public void periodic(MultipleTelemetry m_telemetry) {
@@ -104,7 +104,7 @@ public class Shooter extends SubsystemBase {
         m_telemetry.addData("S :----------SHOOTER----------", "S");
         m_telemetry.addData("S: Current", motor.getCurrent(CurrentUnit.AMPS));
         m_telemetry.addData("S: Setpoint", getSetpoint());
-        m_telemetry.addData("S: TPS", motor.getVelocity());
+        m_telemetry.addData("S: Velocity", motor.getVelocity());
         m_telemetry.addData("S: Power", motor.getPower());
         m_telemetry.addData("S: Voltage", vs.getVoltage() * motor.getPower());
     }

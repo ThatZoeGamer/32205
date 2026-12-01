@@ -78,7 +78,7 @@ public class AutoDrive {
 
         drivetrain.drive(yPower, -xPower, hPower);
 
-        periodic(m_telemetry, telemetry);
+        periodic(m_telemetry);
 
         boolean withinTolerance = Math.abs(xError) < xTolerance && Math.abs(yError) < yTolerance && Math.abs(hError) < hTolerance;
 
@@ -92,7 +92,11 @@ public class AutoDrive {
         }
     }
 
-    public void periodic(MultipleTelemetry m_telemetry, Telemetry telemetry) {
+    public void periodic(MultipleTelemetry m_telemetry) {
+        xController.setPID(Configs.DriveConfigs.driveP, Configs.DriveConfigs.driveI, Configs.DriveConfigs.driveD);
+        yController.setPID(Configs.DriveConfigs.strafeP, Configs.DriveConfigs.strafeI, Configs.DriveConfigs.strafeD);
+        hController.setPID(Configs.DriveConfigs.turnP, Configs.DriveConfigs.turnI, Configs.DriveConfigs.turnD);
+
         m_telemetry.addData("xOutput", xPower);
         m_telemetry.addData("yOutput", yPower);
         m_telemetry.addData("rOutput", hPower);
@@ -100,10 +104,9 @@ public class AutoDrive {
         m_telemetry.addData("yError", yError);
         m_telemetry.addData("hError", hError);
         m_telemetry.addData("targetPose x", target.getX(DistanceUnit.INCH));
-        m_telemetry.addData("is finished", isFinished);
+        m_telemetry.addData("Is Finished?", isFinished);
+
     }
-
-
     public boolean isFinished() {
         return isFinished;
     }

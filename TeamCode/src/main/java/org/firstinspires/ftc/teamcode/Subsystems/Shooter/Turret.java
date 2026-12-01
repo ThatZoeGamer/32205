@@ -93,7 +93,7 @@ public class Turret extends SubsystemBase {
         setTurretPosition(getSetpoint());
 
         m_telemetry.addData("T :----------TURRET----------", "T");
-        m_telemetry.addData("T: At setpoint?", atSetpoint());
+        m_telemetry.addData("T: At Setpoint?", atSetpoint());
         m_telemetry.addData("T: Current Position", turretMotor.getCurrentPosition());
         m_telemetry.addData("T: Setpoint", getSetpoint());
         m_telemetry.addData("T: Power Turret", turretMotor.getPower());

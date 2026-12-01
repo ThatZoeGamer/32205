@@ -14,6 +14,7 @@ public class Configs {
         public static double turnP = 0.02;
         public static double turnI = 0.00;
         public static double turnD = 0.00;
+        public static double shootingDriveDamp = 0.8;
     }
     @Config
     public static final class IntakeConfigs {

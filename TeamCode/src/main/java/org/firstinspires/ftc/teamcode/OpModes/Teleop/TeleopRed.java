@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.teamcode.Commands.AimToHive;
+import org.firstinspires.ftc.teamcode.Configs;
 import org.firstinspires.ftc.teamcode.Field;
 import org.firstinspires.ftc.teamcode.Inventory;
 import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
@@ -36,6 +37,7 @@ public class TeleopRed extends LinearOpMode {
     AimToHive aim;
     Field.Hives currentHive;
     double shooterSpeed;
+    double mobileShootingDamp = 1;
 
     @Override
     public void runOpMode() {
@@ -68,9 +70,9 @@ public class TeleopRed extends LinearOpMode {
             operatorBinds();
 
             s_drivetrain.drive(
-                    -d_gamepad.getLeftY(),
-                    d_gamepad.getLeftX(),
-                    d_gamepad.getRightX()
+                    -d_gamepad.getLeftY()* mobileShootingDamp,
+                    d_gamepad.getLeftX() * mobileShootingDamp,
+                    d_gamepad.getRightX() * mobileShootingDamp
             );
 
             netIntakePower = d_gamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)
@@ -87,8 +89,10 @@ public class TeleopRed extends LinearOpMode {
 
             if (d_gamepad.isDown(GamepadKeys.Button.RIGHT_BUMPER)) {
                 s_shooter.setSetpoint(shooterSpeed);
+                mobileShootingDamp = Configs.DriveConfigs.shootingDriveDamp;
             } else {
                 s_shooter.setSetpoint(0);
+                mobileShootingDamp = 1;
             }
         }
     }

@@ -27,6 +27,7 @@ public class AutoBlueWaitShootPark extends LinearOpMode {
 
     private boolean phaseInitialized = false;
     private final ElapsedTime phaseTimer = new ElapsedTime();
+    int phase;
 
     @Override
     public void runOpMode() {
@@ -49,6 +50,7 @@ public class AutoBlueWaitShootPark extends LinearOpMode {
         phaseTimer.reset();
 
         while (opModeIsActive()) {
+            this.phase = phase;
             switch (phase) {
                 case 0:
                     if (phaseTimer.seconds() > 15) {
@@ -58,7 +60,6 @@ public class AutoBlueWaitShootPark extends LinearOpMode {
                 break;
                 case 1:
                     if (phaseTimer.seconds() < 20.0) {
-                        s_intake.closeStopper();
                         s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.manualShooterVelocity);
                         s_intake.runIntake();
                         if (phaseTimer.seconds() >= 22.0) {
@@ -90,6 +91,8 @@ public class AutoBlueWaitShootPark extends LinearOpMode {
     }
 
     private void globalPeriodic() {
+        m_telemetry.addData("Phase Timer", phaseTimer);
+        m_telemetry.addData("Phase ", phase);
         s_drivetrain.periodic();
         o_odometry.periodic(m_telemetry);
         s_intake.periodic(m_telemetry);
