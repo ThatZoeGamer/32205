@@ -44,15 +44,13 @@ public class Shooter extends SubsystemBase {
         motor.setDirection(DcMotorSimple.Direction.FORWARD);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+
+        hood.setDirection(Servo.Direction.FORWARD);
+        hood.setPosition(0);
     }
 
-    public void setSetpoint(double desiredSetpoint) {
-        setpoint = desiredSetpoint;
-    }
-
-    public double getSetpoint() {
-        return setpoint;
-    }
+    public void setSetpoint(double desiredSetpoint) {setpoint = desiredSetpoint;}
+    public double getSetpoint() {return setpoint;}
 
     public boolean atSetpoint() {
         double targetSetpoint = setpoint;
@@ -62,7 +60,7 @@ public class Shooter extends SubsystemBase {
 
     public void runShooter(double desiredVelocity) {
         double v = motor.getVelocity();
-        double targetMotorTicksPerSec = slewRamp.calculate(desiredVelocity);
+        double targetTPS = slewRamp.calculate(desiredVelocity);
 
         if (Math.abs(desiredVelocity) < 200) {
             slewRamp.reset(v);
@@ -70,23 +68,20 @@ public class Shooter extends SubsystemBase {
             return;
         }
 
-        if (Math.abs(targetMotorTicksPerSec - v) < shooterTolerance) {
+        if (Math.abs(targetTPS - v) < shooterTolerance) {
             shooterController.setI(Configs.ShooterConfigs.shooterI);
         } else {
             shooterController.setI(0);
             shooterController.reset();
         }
 
-        double targetVolts = shooterController.calculate(v, targetMotorTicksPerSec)
-                + shooterFF.calculate(targetMotorTicksPerSec);
+        double targetV = shooterController.calculate(v, targetTPS)
+                + shooterFF.calculate(targetTPS);
 
-        motor.setPower(targetVolts);
+        motor.setPower(targetV);
     }
 
-    public double getCurrent() {
-        return (motor.getCurrent(CurrentUnit.AMPS));
-    }
-
+    public double getCurrent() {return (motor.getCurrent(CurrentUnit.AMPS));}
     public boolean justShotBall() {
         if (!atSetpoint()) {
             currentState = false;
@@ -96,6 +91,10 @@ public class Shooter extends SubsystemBase {
         boolean lastState = currentState;
         currentState = getCurrent() > Misc.ballShootingThreshold;
         return lastState && !currentState;
+    }
+
+    public void setHood(double angle) {
+        hood.getController().setServoPosition(2, 0);
     }
 
     public void periodic(MultipleTelemetry m_telemetry) {

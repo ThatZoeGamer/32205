@@ -4,11 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 
 public class Configs {
     @Config
-    public static final class Toggles {
-        public static boolean blueTeam = true;
-        public static boolean compMode = false;
-    }
-    @Config
     public static final class DriveConfigs {
         public static double driveP = 0.039;
         public static double driveI = 0;
@@ -23,7 +18,6 @@ public class Configs {
     @Config
     public static final class IntakeConfigs {
         public static double loweredPosition = 0;
-        public static double midPosition = 0.6;
         public static double highPosition = 1;
         public static double openPosition = 1;
         public static double closedPosition = 0;

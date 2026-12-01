@@ -81,7 +81,6 @@ public class AutoDrive {
         periodic(m_telemetry, telemetry);
 
         boolean withinTolerance = Math.abs(xError) < xTolerance && Math.abs(yError) < yTolerance && Math.abs(hError) < hTolerance;
-//        boolean withinTolerance = Math.abs(xError) < xTolerance;
 
         if (!withinTolerance) {
             settleTimer.reset();
@@ -94,23 +93,14 @@ public class AutoDrive {
     }
 
     public void periodic(MultipleTelemetry m_telemetry, Telemetry telemetry) {
-        if (!Configs.Toggles.compMode) {
-            m_telemetry.addData("xOutput", xPower);
-            m_telemetry.addData("yOutput", yPower);
-            m_telemetry.addData("rOutput", hPower);
-            m_telemetry.addData("xError", xError);
-            m_telemetry.addData("yError", yError);
-            m_telemetry.addData("hError", hError);
-            m_telemetry.addData("targetPose x", target.getX(DistanceUnit.INCH));
-            m_telemetry.addData("is finished", isFinished);
-        } else {
-            telemetry.addData("xOutput", xPower);
-            telemetry.addData("yOutput", yPower);
-            telemetry.addData("rOutput", hPower);
-            telemetry.addData("xError", xError);
-            telemetry.addData("yError", yError);
-            telemetry.addData("hError", hError);
-        }
+        m_telemetry.addData("xOutput", xPower);
+        m_telemetry.addData("yOutput", yPower);
+        m_telemetry.addData("rOutput", hPower);
+        m_telemetry.addData("xError", xError);
+        m_telemetry.addData("yError", yError);
+        m_telemetry.addData("hError", hError);
+        m_telemetry.addData("targetPose x", target.getX(DistanceUnit.INCH));
+        m_telemetry.addData("is finished", isFinished);
     }
 
 

@@ -47,18 +47,10 @@ public class Intake extends SubsystemBase {
         intakeMotor.setPower(-0.8);
         stopperServo.getController().pwmEnable();
     }
-    public void runTransfer(double power) {
-        transferMotor.setPower(power);
-    }
-    public void runTransfer() {
-        transferMotor.setPower(-0.8);
-    }
-    public void stopIntake() {
-        intakeMotor.setPower(0);
-    }
-    public void stopTransfer() {
-        transferMotor.setPower(0);
-    }
+    public void runTransfer(double power) {transferMotor.setPower(power);}
+    public void runTransfer() {transferMotor.setPower(-0.8);}
+    public void stopIntake() {intakeMotor.setPower(0);}
+    public void stopTransfer() {transferMotor.setPower(0);}
     public void setPose(double pose) {
         lifterServo.setPosition(pose);
     }
@@ -69,9 +61,7 @@ public class Intake extends SubsystemBase {
     public void openStopper() {
         stopperServo.setPosition(Configs.IntakeConfigs.openPosition);
     }
-    public double getStopperPosition() {
-        return stopperServo.getPosition();
-    }
+    public double getStopperPosition() {return stopperServo.getPosition();}
     public boolean isStopperClosed() {
         return Math.abs(getStopperPosition() - Configs.IntakeConfigs.closedPosition) <= 1;
     }
@@ -85,7 +75,6 @@ public class Intake extends SubsystemBase {
     public void liftIntake() {
         lifterServo.getController().pwmEnable();
         lifterServo.setPosition(Configs.IntakeConfigs.highPosition);
-
     }
     public double getLifterPosition() {
         return lifterServo.getPosition();
@@ -93,25 +82,21 @@ public class Intake extends SubsystemBase {
     public boolean isIntakeLow() {
         return Math.abs(getLifterPosition() - Configs.IntakeConfigs.loweredPosition) <= 1;
     }
-    public boolean isIntakeMid() {
-        return Math.abs(getLifterPosition() - Configs.IntakeConfigs.midPosition) <= 1;
-    }
     public boolean isIntakeHigh() {
         return Math.abs(getLifterPosition() - Configs.IntakeConfigs.highPosition) <= 1;
     }
 
     public void periodic(MultipleTelemetry m_telemetry) {
         m_telemetry.addData("I0 :----------INTAKE----------", "I");
-        m_telemetry.addData("I0: Direction 1", intakeMotor.getDirection());
-        m_telemetry.addData("I0: Power 1", intakeMotor.getPower());
+        m_telemetry.addData("I0: Direction", intakeMotor.getDirection());
+        m_telemetry.addData("I0: Power", intakeMotor.getPower());
 
         m_telemetry.addData("I1 :----------TRANSFER----------", "I");
-        m_telemetry.addData("I1: Direction 1", intakeMotor.getDirection());
-        m_telemetry.addData("I1: Power 1", intakeMotor.getPower());
+        m_telemetry.addData("I1: Direction", intakeMotor.getDirection());
+        m_telemetry.addData("I1: Power", intakeMotor.getPower());
 
         m_telemetry.addData("I2 :-------LIFTER-------", "I1");
         m_telemetry.addData("I2: Is Intake Low?", isIntakeLow());
-        m_telemetry.addData("I2: Is Intake Mid?", isIntakeMid());
         m_telemetry.addData("I2: Is Intake High?", isIntakeHigh());
         m_telemetry.addData("I2: Lifter Position", getLifterPosition());
 

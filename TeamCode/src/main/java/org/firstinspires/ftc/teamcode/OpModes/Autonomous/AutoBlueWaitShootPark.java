@@ -95,11 +95,6 @@ public class AutoBlueWaitShootPark extends LinearOpMode {
         s_intake.periodic(m_telemetry);
         s_shooter.periodic(m_telemetry);
         inv.periodic(m_telemetry);
-
-        if (!Configs.Toggles.compMode) {
-            m_telemetry.update();
-        } else {
-            telemetry.update();
-        }
+        m_telemetry.update();
     }
 }

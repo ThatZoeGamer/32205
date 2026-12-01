@@ -18,55 +18,32 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagPoseFtc;
 
 import java.util.List;
 public class Limelight {
-    private int[] desiredTagID;
-    public LLResultTypes.FiducialResult desiredTag;
     private final Limelight3A limelight;
-    public boolean targetFound;
     public static double tY;
     public static double tX;
-    public static double roll;
     public static double yaw;
-    public static double pitch;
     public static Pose3D botPose;
     public Limelight(HardwareMap hardwareMap, MultipleTelemetry telemetry) {
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
         telemetry.setMsTransmissionInterval(11);
         limelight.start();
     }
-
     public double getTargetRange() {
         double angleToGoalRadians = Math.toRadians(50 + tY);
         return (50 - 10.5)/(Math.tan(angleToGoalRadians));
     }
-    public Limelight3A getLimelight() {
-        return limelight;
-    }
-
-    public double getYaw() {
-        return yaw;
-    }
-    public double getPitch() {
-        return pitch;
-    }
-    public double getRoll() {
-        return roll;
-    }
-    public double getTx() {
-        return tX;
-    }
-    public double getTy() {
-        return tY;
+    public Limelight3A getLimelight() {return limelight;}
+    public boolean tagFound() {
+        return limelight.getLatestResult().isValid();
     }
 
     public void periodic(MultipleTelemetry m_telemetry) {
-//        refreshDesiredID();
         LLStatus status = limelight.getStatus();
         m_telemetry.addData("LI :----------LIMELIGHT----------", "LI");
         m_telemetry.addData("LI: Pipeline", "Index: %d, Type: %s", status.getPipelineIndex(), status.getPipelineType());
-        m_telemetry.addData("LI: TargetFound", targetFound);
+        m_telemetry.addData("LI: TargetFound", tagFound());
         m_telemetry.addData("LI: distance to tag", getTargetRange());
 
-        targetFound = limelight.getLatestResult().isValid();
         tX = limelight.getLatestResult().getTx();
         tY = limelight.getLatestResult().getTy();
         botPose = limelight.getLatestResult().getBotpose();

@@ -21,6 +21,7 @@ public class Constants {
     public static class ShooterConstants {
         public static final String shooterMotorId = "sMotor";
         public static final String hoodServoId = "hoodServo";
+        public static final double limelightOffset = 2;
     }
 
     public static class TurretConstants {

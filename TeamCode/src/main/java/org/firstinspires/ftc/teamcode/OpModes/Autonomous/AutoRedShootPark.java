@@ -33,7 +33,6 @@ public class AutoRedShootPark extends LinearOpMode {
         VoltageSensor vs = hardwareMap.voltageSensor.iterator().next();
         m_telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
-        // Only initialize hardware actively used in this Auto routine
         s_drivetrain = new Drivetrain(hardwareMap);
         o_odometry = new Odometry(hardwareMap);
         s_intake = new Intake(hardwareMap);
@@ -106,11 +105,6 @@ public class AutoRedShootPark extends LinearOpMode {
         s_intake.periodic(m_telemetry);
         s_shooter.periodic(m_telemetry);
         inv.periodic(m_telemetry);
-
-        if (!Configs.Toggles.compMode) {
-            m_telemetry.update();
-        } else {
-            telemetry.update();
-        }
+        m_telemetry.update();
     }
 }
