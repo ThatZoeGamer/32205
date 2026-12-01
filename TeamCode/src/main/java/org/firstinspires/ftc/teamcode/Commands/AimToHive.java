@@ -33,7 +33,6 @@ public class AimToHive {
             turret.setSetpoint(odometry.getAngleToHive(hive));
         }
     }
-
     private double getDistanceToHive(Field.Hives hive) {
         Pose2D targetHivePose = (hive == Field.Hives.leftHive)
                 ? Field.HivePositions.leftHive
