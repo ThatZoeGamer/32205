@@ -75,7 +75,7 @@ public class AutoBlueWaitShootPark extends LinearOpMode {
                         auto.init();
                         phaseInitialized = true;
                     } else {
-                        auto.drive(AutoTwo.point1, m_telemetry, telemetry, 0.4, 0.06);
+                        auto.drive(AutoTwo.point1, m_telemetry, 0.4, 0.06);
                         if (auto.isFinished()) {
                             phaseInitialized = false;
                             phase++;

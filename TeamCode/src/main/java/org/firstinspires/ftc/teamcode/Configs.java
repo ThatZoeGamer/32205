@@ -5,15 +5,22 @@ import com.acmerobotics.dashboard.config.Config;
 public class Configs {
     @Config
     public static final class DriveConfigs {
-        public static double driveP = 0.039;
-        public static double driveI = 0;
-        public static double driveD = 0;
-        public static double strafeP = 0.2;
-        public static double strafeI = 0;
-        public static double strafeD = 0;
-        public static double turnP = 0.02;
-        public static double turnI = 0.00;
-        public static double turnD = 0.00;
+        public static class DrivePID {
+            public static double driveP = 0.02;
+            public static double driveI = 0;
+            public static double driveD = 0;
+        }
+        public static class strafePID {
+            public static double strafeP = 0.1;
+            public static double strafeI = 0.0;
+            public static double strafeD = 0;
+        }
+
+        public static class turnPID {
+            public static double turnP = 0.008;
+            public static double turnI = 0.001;
+            public static double turnD = 0.0;
+        }
         public static double shootingDriveDamp = 0.8;
     }
     @Config

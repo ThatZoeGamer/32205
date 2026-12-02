@@ -26,12 +26,12 @@ public class AutoDrive {
     double xPower;
     double yPower;
     double hPower;
-    private final double xTolerance = 2.0;
-    private final double yTolerance = 2.0;
-    private final double hTolerance = 10.0;
+    private final double xTolerance = 3.5;
+    private final double yTolerance = 3.5;
+    private final double hTolerance = 5.0;
     private final double timeoutSeconds = 10.0;
     private final ElapsedTime settleTimer = new ElapsedTime();
-    private final double settleTimeSeconds = 0.25;
+    private final double settleTimeSeconds = 0.5;
     private Pose2D target;
 
     private boolean isFinished = false;
@@ -40,9 +40,14 @@ public class AutoDrive {
         this.drivetrain = drivetrain;
         this.odometry = odometry;
 
-        xController = new PIDController(Configs.DriveConfigs.driveP, Configs.DriveConfigs.driveI, Configs.DriveConfigs.driveD);
-        yController = new PIDController(Configs.DriveConfigs.strafeP, Configs.DriveConfigs.strafeI, Configs.DriveConfigs.strafeD);
-        hController = new PIDController(Configs.DriveConfigs.turnP, Configs.DriveConfigs.turnI, Configs.DriveConfigs.turnD);
+        xController = new PIDController(Configs.DriveConfigs.DrivePID.driveP, Configs.DriveConfigs.DrivePID.driveI, Configs.DriveConfigs.DrivePID.driveD);
+        yController = new PIDController(Configs.DriveConfigs.strafePID.strafeP, Configs.DriveConfigs.strafePID.strafeI, Configs.DriveConfigs.strafePID.strafeD);
+        hController = new PIDController(Configs.DriveConfigs.turnPID.turnP, Configs.DriveConfigs.turnPID.turnI, Configs.DriveConfigs.turnPID.turnD);
+        hController.enableContinuousInput(-180, 180);
+
+        xController.setTolerance(xTolerance);
+        yController.setTolerance(yTolerance);
+        hController.setTolerance(hTolerance);
     }
 
     public void init() {
@@ -53,7 +58,7 @@ public class AutoDrive {
         hPower = 0;
     }
 
-    public void drive(Pose2D targetPose, MultipleTelemetry m_telemetry, Telemetry telemetry, double maxLinearSpeed, double maxRotSpeed) {
+    public void drive(Pose2D targetPose, MultipleTelemetry m_telemetry, double maxLinearSpeed, double maxRotSpeed) {
         Pose2D currentPose = odometry.getPose();
         target = targetPose;
 
@@ -72,37 +77,41 @@ public class AutoDrive {
                 -maxLinearSpeed, maxLinearSpeed
         );
         hPower = isFinished? 0: MathUtil.clamp(
-                hController.calculate(0, hError),
+                hController.calculate(targetPose.getHeading(AngleUnit.DEGREES), currentPose.getHeading(AngleUnit.DEGREES)),
                 -maxRotSpeed, maxRotSpeed
         );
 
-        drivetrain.drive(yPower, -xPower, hPower);
+        drivetrain.drive(-yPower, xPower, hPower);
 
         periodic(m_telemetry);
 
-        boolean withinTolerance = Math.abs(xError) < xTolerance && Math.abs(yError) < yTolerance && Math.abs(hError) < hTolerance;
+        boolean withinTolerance = xController.atSetpoint() && yController.atSetpoint() && hController.atSetpoint();
 
         if (!withinTolerance) {
             settleTimer.reset();
         }
 
-        if (settleTimer.seconds() > settleTimeSeconds || timer.seconds() > timeoutSeconds) {
+
+        if (settleTimer.seconds() > settleTimeSeconds|| timer.seconds() > timeoutSeconds) {
             drivetrain.stop();
             isFinished = true;
         }
     }
 
     public void periodic(MultipleTelemetry m_telemetry) {
-        xController.setPID(Configs.DriveConfigs.driveP, Configs.DriveConfigs.driveI, Configs.DriveConfigs.driveD);
-        yController.setPID(Configs.DriveConfigs.strafeP, Configs.DriveConfigs.strafeI, Configs.DriveConfigs.strafeD);
-        hController.setPID(Configs.DriveConfigs.turnP, Configs.DriveConfigs.turnI, Configs.DriveConfigs.turnD);
+        xController.setPID(Configs.DriveConfigs.DrivePID.driveP, Configs.DriveConfigs.DrivePID.driveI, Configs.DriveConfigs.DrivePID.driveD);
+        yController.setPID(Configs.DriveConfigs.strafePID.strafeP, Configs.DriveConfigs.strafePID.strafeI, Configs.DriveConfigs.strafePID.strafeD);
+        hController.setPID(Configs.DriveConfigs.turnPID.turnP, Configs.DriveConfigs.turnPID.turnI, Configs.DriveConfigs.turnPID.turnD);
 
-        m_telemetry.addData("xOutput", xPower);
-        m_telemetry.addData("yOutput", yPower);
-        m_telemetry.addData("rOutput", hPower);
+//        m_telemetry.addData("xOutput", xPower);
+//        m_telemetry.addData("yOutput", yPower);
+//        m_telemetry.addData("rOutput", hPower);
         m_telemetry.addData("xError", xError);
         m_telemetry.addData("yError", yError);
         m_telemetry.addData("hError", hError);
+        m_telemetry.addData("x at setpoint", xController.atSetpoint());
+        m_telemetry.addData("y at setpoint", yController.atSetpoint());
+        m_telemetry.addData("h at setpoint", hController.atSetpoint());
         m_telemetry.addData("targetPose x", target.getX(DistanceUnit.INCH));
         m_telemetry.addData("Is Finished?", isFinished);
 

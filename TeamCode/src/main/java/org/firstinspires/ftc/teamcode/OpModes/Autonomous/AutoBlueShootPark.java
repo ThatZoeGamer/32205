@@ -73,7 +73,7 @@ public class AutoBlueShootPark extends LinearOpMode {
                         auto.init();
                         phaseInitialized = true;
                     }
-                    auto.drive(AutoOne.point1, m_telemetry, telemetry, 0.4, 0);
+                    auto.drive(AutoOne.point1, m_telemetry, 0.4, 0);
                     if (auto.isFinished()) {
                         phaseInitialized = false;
                         phase++;
@@ -85,7 +85,7 @@ public class AutoBlueShootPark extends LinearOpMode {
                         auto.init();
                         phaseInitialized = true;
                     }
-                    auto.drive(AutoOne.point2, m_telemetry, telemetry, 0.4, 0.1);
+                    auto.drive(AutoOne.point2, m_telemetry, 0.4, 0.1);
                     if (auto.isFinished()) {
                         phaseInitialized = false;
                         phase++;

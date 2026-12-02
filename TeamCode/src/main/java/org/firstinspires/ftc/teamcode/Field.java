@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.acmerobotics.dashboard.config.Config;
+
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
@@ -36,16 +38,32 @@ public class Field {
         public static final Pose2D pose4 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
     }
     public static class AutoPaths {
+        @Config
         public static class AutoOne {
             public static final Pose2D startPose = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
-            public static final Pose2D point1 = new Pose2D(DistanceUnit.INCH, -38, 0, AngleUnit.DEGREES, 0);
-            public static final Pose2D point2 = new Pose2D(DistanceUnit.INCH, -42, 83, AngleUnit.DEGREES, 0);
+
+//            public static double pointOneX = 0;
+//            public static double pointOneY = 0;
+//            public static double pointOneH = 90;
+
+            public static double pointOneX = -12;
+            public static double pointOneY = 48;
+            public static double pointOneH = -90;
+            public static final Pose2D point1 = new Pose2D(DistanceUnit.INCH, pointOneX, pointOneY, AngleUnit.DEGREES, pointOneH);
+
+            public static double pointTwoX = 70;
+            public static double pointTwoY = 64;
+            public static double pointTwoH = -180;
+            public static final Pose2D point2 = new Pose2D(DistanceUnit.INCH, pointTwoX, pointTwoY, AngleUnit.DEGREES, pointTwoH);
         }
+        @Config
         public static class AutoTwo {
             public static final Pose2D startPose = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
-            public static final Pose2D point1 = new Pose2D(DistanceUnit.INCH, 48, 11, AngleUnit.DEGREES, 0);
+            public static double pointOneX = 48;
+            public static double pointOneY = 11;
+            public static double pointOneH = 0;
+            public static final Pose2D point1 = new Pose2D(DistanceUnit.INCH, pointOneX, pointOneY, AngleUnit.DEGREES, pointOneH);
 //            public static final Pose2D point2 = new Pose2D(DistanceUnit.INCH, -42, , AngleUnit.DEGREES, 0);
         }
     }
-
 }

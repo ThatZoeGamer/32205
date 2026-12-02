@@ -76,6 +76,7 @@ public class TeleopBlue extends LinearOpMode {
 
             netIntakePower = d_gamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)
                     - d_gamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
+
             s_intake.runIntake(netIntakePower);
 
             if (d_gamepad.isDown(GamepadKeys.Button.LEFT_BUMPER)) {
