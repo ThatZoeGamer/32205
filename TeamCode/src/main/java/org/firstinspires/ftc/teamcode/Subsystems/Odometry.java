@@ -53,7 +53,7 @@ public class Odometry extends SubsystemBase {
         return fieldAngleDeg - getPinHeading();
     }
     public double getPinHeading() {
-        return pinpoint.getPosition().getHeading(AngleUnit.DEGREES);
+        return -pinpoint.getPosition().getHeading(AngleUnit.DEGREES);
     }
     public void configurePinpoint(){
         pinpoint.setOffsets(0, 0, DistanceUnit.INCH);
@@ -70,6 +70,6 @@ public class Odometry extends SubsystemBase {
         m_telemetry.addData("O :----------ODOMETRY----------", "O");
         m_telemetry.addData("O: X coordinate (IN): ", pose2D.getX(DistanceUnit.INCH));
         m_telemetry.addData("O: Y coordinate (IN): ", pose2D.getY(DistanceUnit.INCH));
-        m_telemetry.addData("O: Pinpoint Heading (DEGREES): ", pose2D.getHeading(AngleUnit.DEGREES));
+        m_telemetry.addData("O: Pinpoint Heading (DEGREES): ", -pose2D.getHeading(AngleUnit.DEGREES));
     }
 }

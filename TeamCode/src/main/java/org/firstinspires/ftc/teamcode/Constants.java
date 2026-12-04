@@ -20,14 +20,13 @@ public class Constants {
 
     public static class ShooterConstants {
         public static final String shooterMotorId = "shooterMotor";
-        public static final String hoodServoId = "hoodServo";
         public static final double limelightOffset = 2;
     }
 
     public static class TurretConstants {
         public static final String turretMotorId = "turretMotor";
-        public static double minAngle = -90;
-        public static double maxAngle = 90;
+        public static double maxAngle = 160;
+        public static double minAngle = -160;
     }
 
 }

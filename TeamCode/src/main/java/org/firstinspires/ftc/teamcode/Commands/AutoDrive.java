@@ -81,7 +81,7 @@ public class AutoDrive {
                 -maxRotSpeed, maxRotSpeed
         );
 
-        drivetrain.drive(-yPower, xPower, hPower);
+        drivetrain.drive(-yPower, xPower, hPower, false);
 
         periodic(m_telemetry);
 

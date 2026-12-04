@@ -9,7 +9,6 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
@@ -22,7 +21,6 @@ import org.firstinspires.ftc.teamcode.Utilities.SlewRateLimiter;
 
 public class Shooter extends SubsystemBase {
     private final DcMotorEx motor;
-    private final Servo hood;
     private final PIDController shooterController;
     private final SimpleMotorFeedforward shooterFF;
     private final SlewRateLimiter slewRamp = new SlewRateLimiter(4000);
@@ -33,7 +31,6 @@ public class Shooter extends SubsystemBase {
     public Shooter(HardwareMap hardwareMap, VoltageSensor voltageSensor) {
         vs = voltageSensor;
         motor = hardwareMap.get(DcMotorEx.class, ShooterConstants.shooterMotorId);
-        hood = hardwareMap.get(Servo.class, ShooterConstants.hoodServoId);
 
         shooterController = new PIDController(Configs.ShooterConfigs.shooterP, Configs.ShooterConfigs.shooterI, 0);
 
@@ -44,14 +41,10 @@ public class Shooter extends SubsystemBase {
         motor.setDirection(DcMotorSimple.Direction.FORWARD);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
-
-        hood.setDirection(Servo.Direction.FORWARD);
-        hood.setPosition(0);
     }
 
     public void setSetpoint(double desiredSetpoint) {setpoint = desiredSetpoint;}
     public double getSetpoint() {return setpoint;}
-
     public boolean atSetpoint() {
         double targetSetpoint = setpoint;
         double tol = Math.abs(Misc.shooterTolerance);
@@ -91,10 +84,6 @@ public class Shooter extends SubsystemBase {
         boolean lastState = currentState;
         currentState = getCurrent() > Misc.ballShootingThreshold;
         return lastState && !currentState;
-    }
-
-    public void setHood(double angle) {
-        hood.setPosition(0);
     }
 
     public void periodic(MultipleTelemetry m_telemetry) {

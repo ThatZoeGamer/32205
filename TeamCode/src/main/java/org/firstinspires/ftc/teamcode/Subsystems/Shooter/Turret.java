@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.SubsystemBase;
+import com.arcrobotics.ftclib.controller.wpilibcontroller.SimpleMotorFeedforward;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
@@ -9,93 +10,71 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Configs.TurretConfigs;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
-import org.firstinspires.ftc.teamcode.Subsystems.Odometry;
+import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.Utilities.PIDController;
 
 public class Turret extends SubsystemBase {
-    private final PIDController turret;
+    private final PIDController turretController;
+    private final SimpleMotorFeedforward turretFeedForward;
     private final DcMotorEx turretMotor;
-
-    public Turret(HardwareMap hardwareMap) {
+    private final Drivetrain s_drivetrain;
+    private double setpoint;
+    private double fieldSetpoint;
+    public Turret(HardwareMap hardwareMap, Drivetrain drivetrain) {
         turretMotor = hardwareMap.get(DcMotorEx.class, TurretConstants.turretMotorId);
-        turret = new PIDController(
-                TurretConfigs.turretP,
-                TurretConfigs.turretI,
-                TurretConfigs.turretD);
+        s_drivetrain = drivetrain;
+        turretController = new PIDController(
+                TurretConfigs.TurretPID.turretP,
+                TurretConfigs.TurretPID.turretI,
+                TurretConfigs.TurretPID.turretD);
+        turretFeedForward = new SimpleMotorFeedforward(
+                TurretConfigs.TurretFeedForward.turretKs,
+                0
+        );
+        turretController.disableContinuousInput();
         turretMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         turretMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
-
-    public void setSetpoint(double desiredSetpoint) {
-        double wrapped = wrapAngle(desiredSetpoint);
-        double clamped = Math.max(Math.min(wrapped, TurretConstants.maxAngle), TurretConstants.minAngle);
-
-        TurretConfigs.setpoint = clamped;
-        turret.setSetpoint(clamped);
-    }
-
-    public double getSetpoint() {return TurretConfigs.setpoint;}
-
+    public void setSetpoint(double fieldSetpoint) {setpoint = wrapAngle(fieldSetpoint - s_drivetrain.getRawHeading());} //field-point to robot-point
+    public double getSetpoint() {return setpoint;}
     public double getPosition() {return turretMotor.getCurrentPosition();}
-
-    public boolean atSetpoint() {
-        return Math.abs(TurretConfigs.setpoint - getRobotTurretAngle()) <= TurretConfigs.positionTolerance;
-    }
-
+    public boolean atSetpoint() {return Math.abs(getRobotRelativeSetpoint() - getRawTurretAngle()) <= TurretConfigs.TurretPID.positionTolerance;}
     public void zero() {
         turretMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        setSetpoint(0.0);
         turretMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        setSetpoint(0.0);
     }
-
     public void stop() {turretMotor.setPower(0.0);}
-
-    public double getRobotTurretAngle() {
-        double rotations = getPosition() / (24 * 3.7 * 13.57);
-        return rotations * 360.0;
+    public double getRawTurretAngle() {
+        double revI = getPosition()/(88.8 * (double) 55 / 8);
+        return revI * 360;
     }
-
+    public double getRobotRelativeSetpoint() {
+        double max = TurretConstants.maxAngle;
+        double min = TurretConstants.minAngle;
+//        double variableMin = Math.max(min, min + s_drivetrain.getRawHeading());
+//        double variableMax = Math.min(max, max - s_drivetrain.getRawHeading());
+        return Math.max(Math.min((setpoint), max), min);
+    }
+    public double getRobotTurretAngle() {
+        return wrapAngle(getRawTurretAngle());
+    }
     public double wrapAngle(double angleD) {
         angleD = angleD % 360.0;
-
-        if (angleD > 180.0) {
-            angleD -= 360.0;
-        }
-        if (angleD < -180.0) {
-            angleD += 360.0;
-        }
+        if (angleD > 180.0) {angleD -= 360.0;}
+        if (angleD < -180.0) {angleD += 360.0;}
         return angleD;
     }
 
-    public void setTurretPosition(double desiredRobotRelativeAngle) {
-        turret.setSetpoint(desiredRobotRelativeAngle);
-
-        if (!atSetpoint()) {
-            double currentAngle = getRobotTurretAngle();
-            double power = turret.calculate(currentAngle);
-
-            if ((currentAngle >= TurretConstants.maxAngle && power > 0) ||
-                    (currentAngle <= TurretConstants.minAngle && power < 0)) {
-                stopTurret();
-            } else {
-                turretMotor.setPower(power);
-            }
-        } else {
-            stopTurret();
-        }
-    }
-
-    public void stopTurret() {turretMotor.setPower(0);}
-
     public void periodic(MultipleTelemetry m_telemetry) {
-        turret.setPID(TurretConfigs.turretP, TurretConfigs.turretI, TurretConfigs.turretD);
-        setTurretPosition(getSetpoint());
+        turretController.setPID(TurretConfigs.TurretPID.turretP, TurretConfigs.TurretPID.turretI, TurretConfigs.TurretPID.turretD);
+        turretMotor.setPower(turretController.calculate(getRobotTurretAngle(), getRobotRelativeSetpoint()) + turretFeedForward.calculate(getRobotRelativeSetpoint()));
 
         m_telemetry.addData("T :----------TURRET----------", "T");
         m_telemetry.addData("T: At Setpoint?", atSetpoint());
-        m_telemetry.addData("T: Current Position", turretMotor.getCurrentPosition());
-        m_telemetry.addData("T: Setpoint", getSetpoint());
+        m_telemetry.addData("T: Current Position", getPosition());
+        m_telemetry.addData("T: Field Setpoint", getRobotRelativeSetpoint());
         m_telemetry.addData("T: Power Turret", turretMotor.getPower());
         m_telemetry.addData("T: Turret Angle", getRobotTurretAngle());
     }

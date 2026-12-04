@@ -21,7 +21,7 @@ public class Configs {
             public static double turnI = 0.001;
             public static double turnD = 0.0;
         }
-        public static double shootingDriveDamp = 0.8;
+        public static double shootingDriveDamp = 0.5;
     }
     @Config
     public static final class IntakeConfigs {
@@ -31,12 +31,20 @@ public class Configs {
         public static double closedPosition = 0;
     }
     @Config
-    public static final class TurretConfigs {
-        public static double turretP = 0.01;
-        public static double turretI = 0;
-        public static double turretD = 0;
-        public static double setpoint = 0;
-        public static double positionTolerance = 1.0;
+    public static class TurretConfigs {
+        @Config
+        public static class TurretPID {
+            public static double turretP = 0.0034;
+            public static double turretI = 0.0038;
+            public static double turretD = 0;
+            public static double positionTolerance = 2;
+        }
+        @Config
+        public static class TurretFeedForward {
+            public static double turretKs = 0.0005;
+            public static double turretKv = 0.0001;
+        }
+        public static double manuelTurretAngle = 0;
 
     }
     @Config
