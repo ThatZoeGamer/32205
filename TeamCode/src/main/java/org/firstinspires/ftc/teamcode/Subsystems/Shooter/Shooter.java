@@ -51,6 +51,7 @@ public class Shooter extends SubsystemBase {
         return Math.abs(targetSetpoint - motor.getVelocity()) <= tol;
     }
 
+
     public void runShooter(double desiredVelocity) {
         double v = motor.getVelocity();
         double targetTPS = slewRamp.calculate(desiredVelocity);
