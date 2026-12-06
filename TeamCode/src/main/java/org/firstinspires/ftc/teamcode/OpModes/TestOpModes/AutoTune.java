@@ -54,7 +54,7 @@ public class AutoTune extends LinearOpMode {
                         auto.init();
                         phaseInitialized = true;
                     }
-                    auto.drive(AutoOne.point1, m_telemetry, 0.5, 0.3);
+                    auto.drive(AutoOne.point1, m_telemetry, 0.3, 0.3);
                     if (auto.isFinished()) {
                         phaseInitialized = false;
                         phase++;
@@ -66,7 +66,7 @@ public class AutoTune extends LinearOpMode {
                         auto.init();
                         phaseInitialized = true;
                     }
-                    auto.drive(AutoOne.point2, m_telemetry, 0.5, 0.3);
+                    auto.drive(AutoOne.point2, m_telemetry, 0.3, 0.3);
                     if (auto.isFinished()) {
                         phaseInitialized = false;
                         phase++;

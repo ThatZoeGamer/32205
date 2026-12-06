@@ -12,12 +12,10 @@ public class Field {
         leftHive
     }
 
-    public static class HivePipelines{
-        public static final int redRight = 0;
-        public static final int blueLeft = 1;
-        public static final int redLeft = 2;
-        public static final int blueRight = 3;
-    }
+//        redRight = 0
+//        blueLeft = 1
+//        redLeft = 2
+//        blueRight = 3
 
     public static class HivePositions {
         public static final Pose2D leftHive = new Pose2D(DistanceUnit.INCH, 72.0, 60, AngleUnit.DEGREES, 0);
@@ -46,17 +44,17 @@ public class Field {
 //            public static double pointOneY = 0;
 //            public static double pointOneH = 90;
 
-            public static double pointOneX = -12;
-            public static double pointOneY = 48;
-            public static double pointOneH = -90;
+            public static double pointOneX = 0;
+            public static double pointOneY = 24;
+            public static double pointOneH = 0;
             public static final Pose2D point1 = new Pose2D(DistanceUnit.INCH, pointOneX, pointOneY, AngleUnit.DEGREES, pointOneH);
 
-            public static double pointTwoX = 70;
-            public static double pointTwoY = 64;
+            public static double pointTwoX = 10;
+            public static double pointTwoY = 24;
             public static double pointTwoH = -180;
             public static final Pose2D point2 = new Pose2D(DistanceUnit.INCH, pointTwoX, pointTwoY, AngleUnit.DEGREES, pointTwoH);
         }
-        @Config
+//        @Config
         public static class AutoTwo {
             public static final Pose2D startPose = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
             public static double pointOneX = 48;

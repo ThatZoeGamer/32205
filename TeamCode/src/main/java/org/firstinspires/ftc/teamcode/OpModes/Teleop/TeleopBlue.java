@@ -37,7 +37,7 @@ public class TeleopBlue extends LinearOpMode {
     double netIntakePower;
     double shooterSpeed;
     double mobileShootingDamp = 1;
-    boolean isShooting;
+    boolean isShooting = false;
 
     @Override
     public void runOpMode() {
@@ -57,7 +57,7 @@ public class TeleopBlue extends LinearOpMode {
         aim = new AimToHive(o_odometry, s_turret, s_limelight);
 
         currentHive = Field.Hives.leftHive;
-        shooterSpeed = 550;
+        shooterSpeed = 1000;
 
         s_turret.zero();
         updatePipeline();
@@ -80,6 +80,7 @@ public class TeleopBlue extends LinearOpMode {
                     - d_gamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
 
             s_intake.runIntake(netIntakePower);
+            s_intake.runTransfer(netIntakePower);
 
             if (d_gamepad.isDown(GamepadKeys.Button.LEFT_BUMPER) && !s_shooter.justShotBall()) {
                 s_intake.openStopper();
@@ -91,10 +92,10 @@ public class TeleopBlue extends LinearOpMode {
             s_turret.setSetpoint(Configs.TurretConfigs.manuelTurretAngle);
 
             if (d_gamepad.isDown(GamepadKeys.Button.A)) {
-                s_shooter.setSetpoint(shooterSpeed);
+                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.manualShooterVelocity);
                 isShooting = true;
             } else {
-                s_shooter.setSetpoint(0);
+                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.restingVelocity);
                 isShooting = false;
             }
         }

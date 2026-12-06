@@ -44,15 +44,15 @@ public class Drivetrain extends SubsystemBase {
         yawOffset = odom.getPinHeading() - Constants.DrivetrainConstants.controlHubOffset;
     }
 
-    public void drive(double driveX, double driveY, double rotation, boolean isShooting) {
+    public void drive(double driveY, double driveX, double rotation, boolean isShooting) {
         double botHeading = getHeading();
         double headingRadians = Math.toRadians(botHeading);
 
         double sin = Math.sin(headingRadians);
         double cos = Math.cos(headingRadians);
 
-        double fieldOrientedX = -(driveX * cos - driveY * sin * Constants.DrivetrainConstants.strafingBalancer);
-        double fieldOrientedY = driveX * sin + driveY * cos;
+        double fieldOrientedX = -(driveY * cos - driveX * sin * Constants.DrivetrainConstants.strafingBalancer);
+        double fieldOrientedY = driveY * sin + driveX * cos;
 
         double denominator = Math.max(Math.abs(fieldOrientedY) + Math.abs(fieldOrientedX) + Math.abs(rotation), 1);
 

@@ -60,7 +60,7 @@ public class TeleopRed extends LinearOpMode {
         aim = new AimToHive(o_odometry, s_turret, s_limelight);
 
         currentHive = Field.Hives.leftHive;
-        shooterSpeed = 550;
+        shooterSpeed = 1000;
 
         s_turret.zero();
         updatePipeline();
@@ -95,7 +95,7 @@ public class TeleopRed extends LinearOpMode {
                 s_shooter.setSetpoint(shooterSpeed);
                 isShooting = true;
             } else {
-                s_shooter.setSetpoint(0);
+                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.restingVelocity);
                 isShooting = false;
             }
         }

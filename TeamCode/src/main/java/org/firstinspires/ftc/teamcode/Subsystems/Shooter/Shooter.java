@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.Subsystems.Shooter;
 
 import static org.firstinspires.ftc.teamcode.Configs.ShooterConfigs.Misc.shooterTolerance;
+import static org.firstinspires.ftc.teamcode.Configs.ShooterConfigs.Misc.slewRate;
 
 import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
 import com.arcrobotics.ftclib.command.SubsystemBase;
@@ -23,7 +24,7 @@ public class Shooter extends SubsystemBase {
     private final DcMotorEx motor;
     private final PIDController shooterController;
     private final SimpleMotorFeedforward shooterFF;
-    private final SlewRateLimiter slewRamp = new SlewRateLimiter(4000);
+    private final SlewRateLimiter slewRamp = new SlewRateLimiter(slewRate);
     private double setpoint;
     private boolean currentState;
     private final VoltageSensor vs;
@@ -51,12 +52,11 @@ public class Shooter extends SubsystemBase {
         return Math.abs(targetSetpoint - motor.getVelocity()) <= tol;
     }
 
-
     public void runShooter(double desiredVelocity) {
         double v = motor.getVelocity();
         double targetTPS = slewRamp.calculate(desiredVelocity);
 
-        if (Math.abs(desiredVelocity) < 200) {
+        if (Math.abs(desiredVelocity) < shooterTolerance) {
             slewRamp.reset(v);
             motor.setPower(0);
             return;
