@@ -57,7 +57,7 @@ public class TeleopRed extends LinearOpMode {
         s_turret = new Turret(hardwareMap, s_drivetrain);
         s_shooter = new Shooter(hardwareMap, vs);
         inventory = new Inventory(new char[] {'n','n','n','n'}, s_shooter);
-        aim = new AimToHive(o_odometry, s_turret, s_limelight);
+        aim = new AimToHive(o_odometry, s_drivetrain, s_turret, s_limelight);
 
         currentHive = Field.Hives.leftHive;
         shooterSpeed = 1000;

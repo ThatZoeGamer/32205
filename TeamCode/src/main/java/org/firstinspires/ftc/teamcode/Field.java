@@ -18,25 +18,17 @@ public class Field {
 //        blueRight = 3
 
     public static class HivePositions {
-        public static final Pose2D leftHive = new Pose2D(DistanceUnit.INCH, 72.0, 60, AngleUnit.DEGREES, 0);
-        public static final Pose2D rightHive = new Pose2D(DistanceUnit.INCH, 96.0, 60, AngleUnit.DEGREES, 0);
-//        public static final Position blueHiveSouth = new Position();
-//        public static final Position blueHiveNorth = new Position();
-    }
-    public static class FlowerPositions {
-        public static final Pose2D northFlower = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
-        public static final Pose2D eastFlower = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
-        public static final Pose2D southFlower = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
-        public static final Pose2D westFlower = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
+        public static final Pose2D leftHive = new Pose2D(DistanceUnit.INCH, 0, -26, AngleUnit.DEGREES, 0); //77, 60 -35, 37
+        public static final Pose2D rightHive = new Pose2D(DistanceUnit.INCH, 96, 60, AngleUnit.DEGREES, 0); //96 60
     }
     public static class StartingPositions {
-        public static final Pose2D pose1 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
+        public static final Pose2D pose1 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 90);
         public static final Pose2D pose2 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
         public static final Pose2D pose3 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
         public static final Pose2D pose4 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
     }
     public static class AutoPaths {
-        @Config
+//        @Config
         public static class AutoOne {
             public static final Pose2D startPose = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
 

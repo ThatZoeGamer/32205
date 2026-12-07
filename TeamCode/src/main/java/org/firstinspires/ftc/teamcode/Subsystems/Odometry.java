@@ -12,7 +12,6 @@ import org.firstinspires.ftc.teamcode.Field;
 
 public class Odometry extends SubsystemBase {
     GoBildaPinpointDriver pinpoint;
-    double TOF = 0.2;
     public Odometry (HardwareMap hardwareMap){
         pinpoint = hardwareMap.get(GoBildaPinpointDriver.class, "pinpoint");
         configurePinpoint();
@@ -37,21 +36,6 @@ public class Odometry extends SubsystemBase {
         pinpoint.setPosition(newPose);
         pinpoint.update();
     }
-    public double getAngleToHive(Field.Hives hive) {
-        Pose2D targetHivePose = (hive == Field.Hives.leftHive)
-                ? Field.HivePositions.leftHive
-                : Field.HivePositions.rightHive;
-        Pose2D currentPose = getPose();
-
-        double targetX = targetHivePose.getX(DistanceUnit.INCH) - (getVelX() * TOF);
-        double targetY = targetHivePose.getY(DistanceUnit.INCH) - (getVelY() * TOF);
-
-        double xError = targetX - currentPose.getX(DistanceUnit.INCH);
-        double yError = targetY - currentPose.getY(DistanceUnit.INCH);
-
-        double fieldAngleDeg = Math.toDegrees(Math.atan2(yError, xError));
-        return fieldAngleDeg - getPinHeading();
-    }
     public double getPinHeading() {
         return -pinpoint.getPosition().getHeading(AngleUnit.DEGREES);
     }
@@ -70,6 +54,8 @@ public class Odometry extends SubsystemBase {
         m_telemetry.addData("O :----------ODOMETRY----------", "O");
         m_telemetry.addData("O: X coordinate (IN): ", pose2D.getX(DistanceUnit.INCH));
         m_telemetry.addData("O: Y coordinate (IN): ", pose2D.getY(DistanceUnit.INCH));
+        m_telemetry.addData("O: X velocity coordinate (IN): ", getVelX());
+        m_telemetry.addData("O: Y velocity coordinate (IN): ", getVelY());
         m_telemetry.addData("O: Pinpoint Heading (DEGREES): ", -pose2D.getHeading(AngleUnit.DEGREES));
     }
 }

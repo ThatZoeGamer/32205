@@ -54,7 +54,7 @@ public class TeleopBlue extends LinearOpMode {
         s_turret = new Turret(hardwareMap, s_drivetrain);
         s_shooter = new Shooter(hardwareMap, vs);
         inventory = new Inventory(new char[] {'n','n','n','n'}, s_shooter);
-        aim = new AimToHive(o_odometry, s_turret, s_limelight);
+        aim = new AimToHive(o_odometry, s_drivetrain, s_turret, s_limelight);
 
         currentHive = Field.Hives.leftHive;
         shooterSpeed = 1000;
@@ -91,13 +91,13 @@ public class TeleopBlue extends LinearOpMode {
 //            aim.aim(currentHive);
             s_turret.setSetpoint(Configs.TurretConfigs.manuelTurretAngle);
 
-            if (d_gamepad.isDown(GamepadKeys.Button.A)) {
-                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.manualShooterVelocity);
-                isShooting = true;
-            } else {
-                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.restingVelocity);
-                isShooting = false;
-            }
+//            if (d_gamepad.isDown(GamepadKeys.Button.A)) {
+//                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.manualShooterVelocity);
+//                isShooting = true;
+//            } else {
+//                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.restingVelocity);
+//                isShooting = false;
+//            }
         }
     }
 

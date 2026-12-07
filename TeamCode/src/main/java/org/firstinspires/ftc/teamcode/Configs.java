@@ -30,16 +30,16 @@ public class Configs {
         public static double openPosition = 1;
         public static double closedPosition = 0;
     }
-//    @Config
+    @Config
     public static class TurretConfigs {
-//        @Config
+        @Config
         public static class TurretPID {
-            public static double turretP = 0.0034;
+            public static double turretP = 0.034;
             public static double turretI = 0.0038;
             public static double turretD = 0;
-            public static double positionTolerance = 2;
+            public static double positionTolerance = 1;
         }
-//        @Config
+        @Config
         public static class TurretFeedForward {
             public static double turretKs = 0.0005;
             public static double turretKv = 0.0001;
@@ -53,9 +53,9 @@ public class Configs {
         public static double shooterI = 0.05;
         public static double shooterKs = 0.001;
         public static  double shooterKv = 0.00059;//0.00056
-//        @Config
+        @Config
         public static final class Misc {
-            public static double manualShooterVelocity = 1100;
+            public static double manualShooterVelocity = 1400;
             public static double restingVelocity = 500;
             public static double shooterTolerance = 10;
             public static double ballShootingThreshold = 3.5;
