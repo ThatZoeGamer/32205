@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.Configs;
 import org.firstinspires.ftc.teamcode.Inventory;
 import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
-import org.firstinspires.ftc.teamcode.Subsystems.Odometry;
+import org.firstinspires.ftc.teamcode.Subsystems.Odometry.Odometry;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Shooter;
 import org.firstinspires.ftc.teamcode.Field.AutoPaths.AutoTwo;
 
@@ -24,7 +24,6 @@ public class AutoBlueWaitShootPark extends LinearOpMode {
     private Odometry o_odometry;
     private Inventory inv;
     private AutoDrive auto;
-
     private boolean phaseInitialized = false;
     private final ElapsedTime phaseTimer = new ElapsedTime();
     int phase;
@@ -33,10 +32,9 @@ public class AutoBlueWaitShootPark extends LinearOpMode {
     public void runOpMode() {
         VoltageSensor vs = hardwareMap.voltageSensor.iterator().next();
         m_telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
-        // Only initialize hardware actively used in this Auto routine
-        s_drivetrain = new Drivetrain(hardwareMap);
         o_odometry = new Odometry(hardwareMap);
+
+        s_drivetrain = new Drivetrain(hardwareMap, o_odometry);
         s_intake = new Intake(hardwareMap);
         s_shooter = new Shooter(hardwareMap, vs);
         inv = new Inventory(new char[]{'P', 'P', 'P', 'P'}, s_shooter);
@@ -46,7 +44,7 @@ public class AutoBlueWaitShootPark extends LinearOpMode {
         int phase = 0;
         waitForStart();
 
-        o_odometry.setPose(AutoTwo.startPose);
+        o_odometry.setupStartPose(AutoTwo.startPose);
         phaseTimer.reset();
 
         while (opModeIsActive()) {

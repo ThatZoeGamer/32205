@@ -4,27 +4,27 @@ import com.arcrobotics.ftclib.command.SubsystemBase;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import com.qualcomm.hardware.bosch.BHI260IMU;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.Configs;
 import org.firstinspires.ftc.teamcode.Constants;
+import org.firstinspires.ftc.teamcode.Subsystems.Odometry.Odometry;
 
 public class Drivetrain extends SubsystemBase {
     private final DcMotor frontLeft;
     private final DcMotor frontRight;
     private final DcMotor backLeft;
     private final DcMotor backRight;
-
     private final double yawOffset;
     private final Odometry odom;
 
-    public Drivetrain(HardwareMap hardwaremap) {
+    public Drivetrain(HardwareMap hardwaremap, Odometry odom) {
         frontLeft = hardwaremap.get(DcMotor.class, Constants.DrivetrainConstants.frontLeftMotor);
         frontRight = hardwaremap.get(DcMotor.class, Constants.DrivetrainConstants.frontRightMotor);
         backLeft = hardwaremap.get(DcMotor.class, Constants.DrivetrainConstants.backLeftMotor);
         backRight = hardwaremap.get(DcMotor.class, Constants.DrivetrainConstants.backRightMotor);
-        odom = new Odometry(hardwaremap);
+        this.odom = odom;
 
         frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -46,13 +46,13 @@ public class Drivetrain extends SubsystemBase {
 
     public void drive(double driveY, double driveX, double rotation, boolean isShooting) {
         double botHeading = getHeading();
-        double headingRadians = Math.toRadians(botHeading);
+        double headingRadians = Math.toRadians(-botHeading);
 
         double sin = Math.sin(headingRadians);
         double cos = Math.cos(headingRadians);
 
-        double fieldOrientedX = -(driveY * cos - driveX * sin * Constants.DrivetrainConstants.strafingBalancer);
-        double fieldOrientedY = driveY * sin + driveX * cos;
+        double fieldOrientedX = driveX * cos - driveY * sin * Constants.DrivetrainConstants.strafingBalancer;
+        double fieldOrientedY = driveX * sin + driveY * cos;
 
         double denominator = Math.max(Math.abs(fieldOrientedY) + Math.abs(fieldOrientedX) + Math.abs(rotation), 1);
 

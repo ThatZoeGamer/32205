@@ -25,8 +25,9 @@ public class Intake extends SubsystemBase {
         intakeMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         transferMotor = hardwareMap.get(DcMotorEx.class, IntakeConstants.transferMotorId);
-        transferMotor.setDirection(DcMotorSimple.Direction.REVERSE);
+        transferMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         transferMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        transferMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
 
         lifterServo = hardwareMap.get(Servo.class, Constants.IntakeConstants.lifterServoId);
         lifterServo.setDirection(Servo.Direction.FORWARD);

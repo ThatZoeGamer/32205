@@ -18,12 +18,18 @@ public class Field {
 //        blueRight = 3
 
     public static class HivePositions {
-        public static final Pose2D leftHive = new Pose2D(DistanceUnit.INCH, 0, -26, AngleUnit.DEGREES, 0); //77, 60 -35, 37
-        public static final Pose2D rightHive = new Pose2D(DistanceUnit.INCH, 96, 60, AngleUnit.DEGREES, 0); //96 60
+        public static final Pose2D leftHive = new Pose2D(DistanceUnit.INCH, 48, 60, AngleUnit.DEGREES, 0);
+        public static final Pose2D rightHive = new Pose2D(DistanceUnit.INCH, 96, 60, AngleUnit.DEGREES, 0);
     }
     public static class StartingPositions {
         public static final Pose2D pose1 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 90);
         public static final Pose2D pose2 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
+        public static final Pose2D pose3 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
+        public static final Pose2D pose4 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
+    }
+    public static class ZeroPositions {
+        public static final Pose2D BottomLeft = new Pose2D(DistanceUnit.INCH, 8, 10, AngleUnit.DEGREES, 0);
+        public static final Pose2D BottomRight = new Pose2D(DistanceUnit.INCH, 136, 10, AngleUnit.DEGREES, 0);
         public static final Pose2D pose3 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
         public static final Pose2D pose4 = new Pose2D(DistanceUnit.INCH, 0, 0, AngleUnit.DEGREES, 0);
     }

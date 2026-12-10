@@ -54,7 +54,7 @@ public class Shooter extends SubsystemBase {
 
     public void runShooter(double desiredVelocity) {
         double v = motor.getVelocity();
-        double targetTPS = slewRamp.calculate(desiredVelocity);
+        double targetTPS = slewRamp.calculate(Math.min(desiredVelocity, 1400));
 
         if (Math.abs(desiredVelocity) < shooterTolerance) {
             slewRamp.reset(v);
@@ -69,11 +69,13 @@ public class Shooter extends SubsystemBase {
             shooterController.reset();
         }
 
-        double targetV = shooterController.calculate(v, targetTPS)
+        double targetV = shooterController.calculate(v, targetTPS )
                 + shooterFF.calculate(targetTPS);
 
         motor.setPower(targetV);
     }
+
+    public void run() {motor.setPower(1);}
 
     public double getCurrent() {return (motor.getCurrent(CurrentUnit.AMPS));}
     public boolean justShotBall() {

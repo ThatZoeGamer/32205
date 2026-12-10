@@ -14,10 +14,10 @@ import org.firstinspires.ftc.teamcode.Field;
 import org.firstinspires.ftc.teamcode.Inventory;
 import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
-import org.firstinspires.ftc.teamcode.Subsystems.Odometry;
+import org.firstinspires.ftc.teamcode.Subsystems.Odometry.Odometry;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Turret;
-import org.firstinspires.ftc.teamcode.Subsystems.Vision.Limelight;
+import org.firstinspires.ftc.teamcode.Subsystems.Odometry.Limelight;
 
 @TeleOp(name="Delta-Blue", group="Teleop")
 public class TeleopBlue extends LinearOpMode {
@@ -36,7 +36,6 @@ public class TeleopBlue extends LinearOpMode {
     Field.Hives currentHive;
     double netIntakePower;
     double shooterSpeed;
-    double mobileShootingDamp = 1;
     boolean isShooting = false;
 
     @Override
@@ -46,9 +45,9 @@ public class TeleopBlue extends LinearOpMode {
         o_gamepad = new GamepadEx(gamepad2);
 
         m_telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
-        s_drivetrain = new Drivetrain(hardwareMap);
         o_odometry = new Odometry(hardwareMap);
+
+        s_drivetrain = new Drivetrain(hardwareMap, o_odometry);
         s_limelight = new Limelight(hardwareMap, m_telemetry);
         s_intake = new Intake(hardwareMap);
         s_turret = new Turret(hardwareMap, s_drivetrain);
@@ -60,6 +59,7 @@ public class TeleopBlue extends LinearOpMode {
         shooterSpeed = 1000;
 
         s_turret.zero();
+        o_odometry.setupStartPose(Field.ZeroPositions.BottomLeft);
         updatePipeline();
 
         waitForStart();
@@ -70,8 +70,8 @@ public class TeleopBlue extends LinearOpMode {
             operatorBinds();
 
             s_drivetrain.drive(
-                    d_gamepad.getLeftY(),
                     d_gamepad.getLeftX(),
+                    -d_gamepad.getLeftY(),
                     d_gamepad.getRightX(),
                     isShooting
             );
@@ -80,24 +80,30 @@ public class TeleopBlue extends LinearOpMode {
                     - d_gamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
 
             s_intake.runIntake(netIntakePower);
-            s_intake.runTransfer(netIntakePower);
 
-            if (d_gamepad.isDown(GamepadKeys.Button.LEFT_BUMPER) && !s_shooter.justShotBall()) {
-                s_intake.openStopper();
+            if (d_gamepad.isDown(GamepadKeys.Button.LEFT_BUMPER)) {
+                if (d_gamepad.isDown(GamepadKeys.Button.A)) {
+                    s_intake.runTransfer(1);
+                } else {
+                    s_intake.runTransfer(-1);
+                }
             } else {
-                s_intake.closeStopper();
+//                s_intake.closeStopper();
+                s_intake.stopTransfer();
             }
 
 //            aim.aim(currentHive);
             s_turret.setSetpoint(Configs.TurretConfigs.manuelTurretAngle);
 
-//            if (d_gamepad.isDown(GamepadKeys.Button.A)) {
+
+            if (d_gamepad.isDown(GamepadKeys.Button.RIGHT_BUMPER)) {
 //                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.manualShooterVelocity);
-//                isShooting = true;
-//            } else {
-//                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.restingVelocity);
-//                isShooting = false;
-//            }
+                s_shooter.setSetpoint(aim.getTargetVelocity(currentHive));
+                isShooting = true;
+            } else {
+                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.restingVelocity);
+                isShooting = false;
+            }
         }
     }
 
@@ -115,7 +121,8 @@ public class TeleopBlue extends LinearOpMode {
     public void driverBinds() {
         d_gamepad.readButtons();
         if (d_gamepad.wasJustPressed(GamepadKeys.Button.X)) {o_odometry.resetHeading();}
-        if (d_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {o_odometry.resetPosition();}
+        if (d_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {o_odometry.setupStartPose(Field.ZeroPositions.BottomLeft);}
+
         //temp
 //        if (d_gamepad.isDown(GamepadKeys.Button.Y)) {shooterSpeed++;}
 //        if (d_gamepad.isDown(GamepadKeys.Button.A)) {shooterSpeed--;}
@@ -123,15 +130,17 @@ public class TeleopBlue extends LinearOpMode {
 
     public void operatorBinds() {
         o_gamepad.readButtons();
-        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {s_intake.liftIntake();}
-        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {s_intake.lowerIntake();}
-        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {shooterSpeed++;}
-        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {shooterSpeed--;}
-        if (o_gamepad.wasJustPressed(GamepadKeys.Button.B)) {
+        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {o_odometry.resetPosition(Field.ZeroPositions.BottomLeft);}
+        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {o_odometry.resetPosition(Field.ZeroPositions.BottomRight);}
+//        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {s_intake.liftIntake();}
+//        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {s_intake.lowerIntake();}
+//        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {shooterSpeed++;}
+//        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {shooterSpeed--;}
+        if (o_gamepad.isDown(GamepadKeys.Button.B)) {
             currentHive = Field.Hives.rightHive;
             updatePipeline();
         }
-        if (o_gamepad.wasJustPressed(GamepadKeys.Button.X)) {
+        if (o_gamepad.isDown(GamepadKeys.Button.X)) {
             currentHive = Field.Hives.leftHive;
             updatePipeline();
         }
@@ -139,9 +148,9 @@ public class TeleopBlue extends LinearOpMode {
 
     public void updatePipeline() {
         if (currentHive.equals(Field.Hives.leftHive)) {
-            s_limelight.getLimelight().pipelineSwitch(1);
-        } else {
             s_limelight.getLimelight().pipelineSwitch(3);
+        } else {
+            s_limelight.getLimelight().pipelineSwitch(1);
         }
     }
 }

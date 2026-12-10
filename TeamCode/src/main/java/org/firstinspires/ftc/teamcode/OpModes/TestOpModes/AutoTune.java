@@ -8,16 +8,15 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Commands.AimToHive;
 import org.firstinspires.ftc.teamcode.Commands.AutoDrive;
-import org.firstinspires.ftc.teamcode.Configs;
 import org.firstinspires.ftc.teamcode.Field;
 import org.firstinspires.ftc.teamcode.Inventory;
 import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
-import org.firstinspires.ftc.teamcode.Subsystems.Odometry;
+import org.firstinspires.ftc.teamcode.Subsystems.Odometry.Odometry;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Shooter;
 import org.firstinspires.ftc.teamcode.Field.AutoPaths.AutoOne;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Turret;
-import org.firstinspires.ftc.teamcode.Subsystems.Vision.Limelight;
+import org.firstinspires.ftc.teamcode.Subsystems.Odometry.Limelight;
 
 @com.qualcomm.robotcore.eventloop.opmode.Autonomous(name="Delta-Auto-Tune", group="Auto")
 public class AutoTune extends LinearOpMode {
@@ -37,9 +36,9 @@ public class AutoTune extends LinearOpMode {
     public void runOpMode() {
         VoltageSensor vs = hardwareMap.voltageSensor.iterator().next();
         m_telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
-        s_drivetrain = new Drivetrain(hardwareMap);
         o_odometry = new Odometry(hardwareMap);
+
+        s_drivetrain = new Drivetrain(hardwareMap, o_odometry);
         s_intake = new Intake(hardwareMap);
         s_turret = new Turret(hardwareMap, s_drivetrain);
 
@@ -48,7 +47,7 @@ public class AutoTune extends LinearOpMode {
         inv = new Inventory(new char[]{'P', 'P', 'P', 'P'}, s_shooter);
 
         AutoDrive auto = new AutoDrive(o_odometry, s_drivetrain);
-        AimToHive aim = new AimToHive(o_odometry, s_drivetrain, s_turret, limelight);
+        AimToHive aim = new AimToHive(o_odometry,s_drivetrain, s_turret, limelight);
 
         int phase = 0;
         waitForStart();
@@ -61,12 +60,15 @@ public class AutoTune extends LinearOpMode {
             this.phase = phase;
             switch (phase) {
                 case 0:
-//                    if (!phaseInitialized) {
-//                        auto.init();
-//                        phaseInitialized = true;
-//                    }
+                    if (!phaseInitialized) {
+                        auto.init();
+                        phaseInitialized = true;
+                    }
                     aim.aim(Field.Hives.leftHive);
-                    s_shooter.setSetpoint(aim.getTargetVelocity(Field.Hives.leftHive));
+                    if (auto.isFinished()) {
+                        phaseInitialized = false;
+                        phase++;
+                    }
                     break;
                 case 1:
                     if (!phaseInitialized) {

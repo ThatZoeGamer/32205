@@ -7,7 +7,6 @@ import com.arcrobotics.ftclib.gamepad.GamepadKeys;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.VoltageSensor;
-import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Commands.AimToHive;
 import org.firstinspires.ftc.teamcode.Configs;
@@ -15,10 +14,10 @@ import org.firstinspires.ftc.teamcode.Field;
 import org.firstinspires.ftc.teamcode.Inventory;
 import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.Subsystems.Intake.Intake;
-import org.firstinspires.ftc.teamcode.Subsystems.Odometry;
+import org.firstinspires.ftc.teamcode.Subsystems.Odometry.Odometry;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Shooter;
 import org.firstinspires.ftc.teamcode.Subsystems.Shooter.Turret;
-import org.firstinspires.ftc.teamcode.Subsystems.Vision.Limelight;
+import org.firstinspires.ftc.teamcode.Subsystems.Odometry.Limelight;
 
 @TeleOp(name="Delta-Red", group="Teleop")
 public class TeleopRed extends LinearOpMode {
@@ -37,10 +36,7 @@ public class TeleopRed extends LinearOpMode {
     Field.Hives currentHive;
     double netIntakePower;
     double shooterSpeed;
-    double mobileShootingDamp = 1;
-    double stopperInterval = 0.25;
-    ElapsedTime stopperTimer = new ElapsedTime();
-    boolean isShooting;
+    boolean isShooting = false;
 
     @Override
     public void runOpMode() {
@@ -49,9 +45,9 @@ public class TeleopRed extends LinearOpMode {
         o_gamepad = new GamepadEx(gamepad2);
 
         m_telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
-
-        s_drivetrain = new Drivetrain(hardwareMap);
         o_odometry = new Odometry(hardwareMap);
+
+        s_drivetrain = new Drivetrain(hardwareMap, o_odometry);
         s_limelight = new Limelight(hardwareMap, m_telemetry);
         s_intake = new Intake(hardwareMap);
         s_turret = new Turret(hardwareMap, s_drivetrain);
@@ -63,6 +59,7 @@ public class TeleopRed extends LinearOpMode {
         shooterSpeed = 1000;
 
         s_turret.zero();
+        o_odometry.setupStartPose(Field.ZeroPositions.BottomLeft);
         updatePipeline();
 
         waitForStart();
@@ -73,26 +70,33 @@ public class TeleopRed extends LinearOpMode {
             operatorBinds();
 
             s_drivetrain.drive(
-                    d_gamepad.getLeftY(),
                     d_gamepad.getLeftX(),
+                    -d_gamepad.getLeftY(),
                     d_gamepad.getRightX(),
                     isShooting
             );
 
             netIntakePower = d_gamepad.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER)
                     - d_gamepad.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER);
+
             s_intake.runIntake(netIntakePower);
 
-            if (d_gamepad.isDown(GamepadKeys.Button.LEFT_BUMPER) && !s_shooter.justShotBall()) {
-                s_intake.openStopper();
+            if (d_gamepad.isDown(GamepadKeys.Button.LEFT_BUMPER)) {
+                if (d_gamepad.isDown(GamepadKeys.Button.A)) {
+                    s_intake.runTransfer(1);
+                } else {
+                    s_intake.runTransfer(-1);
+                }
             } else {
-                s_intake.closeStopper();
+//                s_intake.closeStopper();
+                s_intake.stopTransfer();
             }
 
             aim.aim(currentHive);
 
-            if (d_gamepad.isDown(GamepadKeys.Button.RIGHT_BUMPER)) {
-                s_shooter.setSetpoint(shooterSpeed);
+            if (d_gamepad.isDown(GamepadKeys.Button.LEFT_BUMPER)) {
+//                s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.manualShooterVelocity);
+                s_shooter.setSetpoint(aim.getTargetVelocity(currentHive));
                 isShooting = true;
             } else {
                 s_shooter.setSetpoint(Configs.ShooterConfigs.Misc.restingVelocity);
@@ -115,16 +119,21 @@ public class TeleopRed extends LinearOpMode {
     public void driverBinds() {
         d_gamepad.readButtons();
         if (d_gamepad.wasJustPressed(GamepadKeys.Button.X)) {o_odometry.resetHeading();}
-        if (d_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {o_odometry.resetPosition();}
+        if (d_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {o_odometry.zero();}
+
+        //temp
+//        if (d_gamepad.isDown(GamepadKeys.Button.Y)) {shooterSpeed++;}
+//        if (d_gamepad.isDown(GamepadKeys.Button.A)) {shooterSpeed--;}
     }
 
     public void operatorBinds() {
         o_gamepad.readButtons();
-        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {s_intake.liftIntake();}
-        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {s_intake.lowerIntake();}
-        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {shooterSpeed += 1;}
-        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {shooterSpeed -= 1;}
-
+        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {o_odometry.resetPosition(Field.ZeroPositions.BottomLeft);}
+        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {o_odometry.resetPosition(Field.ZeroPositions.BottomRight);}
+//        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_LEFT)) {s_intake.liftIntake();}
+//        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_RIGHT)) {s_intake.lowerIntake();}
+//        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_UP)) {shooterSpeed++;}
+//        if (o_gamepad.wasJustPressed(GamepadKeys.Button.DPAD_DOWN)) {shooterSpeed--;}
         if (o_gamepad.wasJustPressed(GamepadKeys.Button.B)) {
             currentHive = Field.Hives.rightHive;
             updatePipeline();
@@ -143,4 +152,3 @@ public class TeleopRed extends LinearOpMode {
         }
     }
 }
-

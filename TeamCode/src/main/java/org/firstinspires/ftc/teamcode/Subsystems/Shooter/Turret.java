@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.Configs.TurretConfigs;
+import org.firstinspires.ftc.teamcode.Constants;
 import org.firstinspires.ftc.teamcode.Constants.TurretConstants;
 import org.firstinspires.ftc.teamcode.Subsystems.Drivetrain;
 import org.firstinspires.ftc.teamcode.Utilities.PIDController;
@@ -19,7 +20,6 @@ public class Turret extends SubsystemBase {
     private final DcMotorEx turretMotor;
     private final Drivetrain s_drivetrain;
     private double setpoint;
-    private double fieldSetpoint;
     public Turret(HardwareMap hardwareMap, Drivetrain drivetrain) {
         turretMotor = hardwareMap.get(DcMotorEx.class, TurretConstants.turretMotorId);
         s_drivetrain = drivetrain;
@@ -35,8 +35,9 @@ public class Turret extends SubsystemBase {
         turretMotor.setDirection(DcMotorSimple.Direction.FORWARD);
         turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         turretMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        turretController.setTolerance(TurretConfigs.TurretPID.positionTolerance);
     }
-    public void setSetpoint(double fieldSetpoint) {setpoint = wrapAngle(fieldSetpoint - s_drivetrain.getRawHeading());} //field-point to robot-point
+    public void setSetpoint(double fieldSetpoint) {setpoint = wrapAngle(fieldSetpoint + s_drivetrain.getRawHeading());} //field-point to robot-point
     public double getSetpoint() {return setpoint;}
     public double getPosition() {return turretMotor.getCurrentPosition();}
     public boolean atSetpoint() {return Math.abs(getRobotRelativeSetpoint() - getRawTurretAngle()) <= TurretConfigs.TurretPID.positionTolerance;}
@@ -45,7 +46,7 @@ public class Turret extends SubsystemBase {
         turretMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         setSetpoint(0.0);
     }
-    public void stop() {turretMotor.setPower(0.0);}
+    public void stop() {turretMotor.setPower(0);}
     public double getRawTurretAngle() {
         double revI = getPosition()/(88.8 * (double) 55 / 8);
         return revI * 360;
